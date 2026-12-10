@@ -1,0 +1,10 @@
+client_id;raison_sociale;contact;email;tva_mensuelle;date_operation;libelle;montant
+C001;Atelier Pivoine SARL;Mme Claire Fabre;contact@atelier-pivoine.example;oui;2026-11-04;PRLV SEPA ORANGE;42,99
+C001;Atelier Pivoine SARL;Mme Claire Fabre;contact@atelier-pivoine.example;oui;2026-11-12;CB METRO ANTONY;318,40
+C001;Atelier Pivoine SARL;Mme Claire Fabre;contact@atelier-pivoine.example;oui;2026-11-21;VIR SEPA 4471;1250,00
+C002;Boulangerie Les Tilleuls;M. Karim Benali;compta@boulangerie-tilleuls.example;non;2026-12-02;CB LEROY MERLIN;89,90
+C002;Boulangerie Les Tilleuls;M. Karim Benali;compta@boulangerie-tilleuls.example;non;2026-12-05;PRLV SEPA EDF;156,32
+C003;Transports Morel SAS;M. Julien Morel;direction@transports-morel.example;oui;2026-09-18;CARTE TOTALENERGIES FLOTTE;1874,56
+C003;Transports Morel SAS;M. Julien Morel;direction@transports-morel.example;oui;2026-10-03;CB PNEUS PRO 77;612,00
+C003;Transports Morel SAS;M. Julien Morel;direction@transports-morel.example;oui;2026-10-27;PRLV SEPA ASSURANCE FLOTTE;2310,00
+C004;Cabinet Lambert Kinésithérapie;Mme Sophie Lambert;;non;2026-11-28;CB AMAZON MKTP;64,90

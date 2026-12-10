@@ -1,0 +1,6 @@
+sortie/*
+!sortie/.gitkeep
+node_modules/
+.n8n/
+.env
+.claude/

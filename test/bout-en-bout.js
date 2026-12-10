@@ -1,0 +1,76 @@
+// Test de bout en bout, sans clé API : faux serveur Claude, n8n isolé dans un dossier temporaire,
+// import des deux workflows, deux lancements (normal, puis fichier absent) et vérification des sorties.
+// Usage : node test/bout-en-bout.js   (n8n doit être installé : npm install -g n8n)
+// GARDER_SORTIE=1 garde le dossier temporaire pour regarder les fichiers produits.
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { exec } = require('child_process');
+const { demarrer } = require('./faux-claude');
+
+const racine = path.resolve(__dirname, '..');
+const PORT = 8787;
+const lancer = (cmd, opts) => new Promise(ok => exec(cmd, { ...opts, maxBuffer: 1 << 26 }, (err, stdout, stderr) => ok({ code: err ? err.code || 1 : 0, sortie: stdout + stderr })));
+
+(async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'relance-pieces-'));
+  const projet = path.join(tmp, 'projet');
+  fs.mkdirSync(path.join(projet, 'sortie'), { recursive: true });
+  fs.cpSync(path.join(racine, 'donnees'), path.join(projet, 'donnees'), { recursive: true });
+
+  const wf = JSON.parse(fs.readFileSync(path.join(racine, 'workflows', 'relance-pieces.json'), 'utf8'));
+  const config = wf.nodes.find(n => n.name === 'Configuration').parameters.assignments.assignments;
+  const regler = (nom, valeur) => { config.find(a => a.name === nom).value = valeur; };
+  regler('dossier', projet.replace(/\\/g, '/'));
+  regler('api_url', `http://localhost:${PORT}`);
+  regler('simuler_erreur', true);
+  fs.writeFileSync(path.join(tmp, 'relance.json'), JSON.stringify(wf));
+  fs.writeFileSync(path.join(tmp, 'cle.json'), JSON.stringify([{ id: 'anthropicCle0001', name: 'Anthropic API', type: 'httpHeaderAuth', data: { name: 'x-api-key', value: 'cle-de-test' } }]));
+
+  const env = { ...process.env, N8N_USER_FOLDER: path.join(tmp, 'n8n'), N8N_ENCRYPTION_KEY: 'test-local', N8N_DIAGNOSTICS_ENABLED: 'false' };
+  const opts = { env, cwd: projet };
+  for (const cmd of [
+    `n8n import:credentials --input="${path.join(tmp, 'cle.json')}"`,
+    `n8n import:workflow --input="${path.join(racine, 'workflows', 'alerte-erreur.json')}"`,
+    `n8n import:workflow --input="${path.join(tmp, 'relance.json')}"`,
+  ]) {
+    const r = await lancer(cmd, opts);
+    assert.strictEqual(r.code, 0, `${cmd}\n${r.sortie}`);
+  }
+
+  const { serveur, recues } = await demarrer(PORT);
+  try {
+    // 1. Lancement normal, avec un montant inventé simulé dans le premier email.
+    const r1 = await lancer('n8n execute --id=relancePieces001', opts);
+    assert.strictEqual(r1.code, 0, r1.sortie);
+    assert.deepStrictEqual(recues.map(x => x.erreur), [null, null, null], 'trois appels bien formés (C004 n\'a pas d\'email)');
+
+    const fichiers = fs.readdirSync(path.join(projet, 'sortie')).sort();
+    assert.deepStrictEqual(fichiers.filter(f => f.endsWith('.eml')), ['2026-12-14-C002-brouillon.eml', '2026-12-14-C003-brouillon.eml'], 'brouillons de C002 et C003 seulement');
+    const eml = fs.readFileSync(path.join(projet, 'sortie', '2026-12-14-C003-brouillon.eml'), 'utf8');
+    assert.match(eml, /^X-Unsent: 1\r\nTo: direction@transports-morel\.example\r\n/);
+
+    const recap = fs.readFileSync(path.join(projet, 'sortie', '2026-12-14-recapitulatif.html'), 'utf8');
+    assert.match(recap, /Montant absent des données : 2 450,00 €/, 'le montant inventé est attrapé');
+    assert.match(recap, /C001 · Atelier Pivoine SARL <span class="statut">À vérifier/);
+    assert.match(recap, /C004 · Cabinet Lambert Kinésithérapie <span class="statut">À traiter à la main/);
+    assert.match(recap, /Niveau 2 : avant l'échéance de TVA/, 'C001 : TVA mensuelle, échéance proche');
+    assert.match(recap, /Niveau 1 : premier rappel/, 'C002 : pièces récentes');
+    assert.match(recap, /Niveau 3 : dossier bloqué/, 'C003 : pièce de plus de 60 jours');
+    assert.match(recap, /Le libellé ne permet pas de savoir/, 'la question sur le virement flou est affichée');
+
+    // 2. Fichier absent : le workflow échoue et le workflow d'alerte laisse une trace.
+    fs.renameSync(path.join(projet, 'donnees', 'pieces-manquantes.csv'), path.join(projet, 'donnees', 'absent.csv'));
+    const r2 = await lancer('n8n execute --id=relancePieces001', opts);
+    assert.notStrictEqual(r2.code, 0, 'le lancement doit échouer');
+    const alertes = fs.readdirSync(path.join(projet, 'sortie')).filter(f => f.startsWith('ALERTE-'));
+    assert.strictEqual(alertes.length, 1, 'le workflow d\'alerte écrit un fichier');
+    assert.match(fs.readFileSync(path.join(projet, 'sortie', alertes[0]), 'utf8'), /Message : Le fichier donnees\/pieces-manquantes\.csv est introuvable ou illisible/);
+    console.log('OK : tous les contrôles passent.');
+  } finally {
+    serveur.close();
+    if (process.env.GARDER_SORTIE) console.log(`Sorties gardées dans ${projet}`);
+    else fs.rmSync(tmp, { recursive: true, force: true });
+  }
+})().catch(e => { console.error(e.message); process.exit(1); });

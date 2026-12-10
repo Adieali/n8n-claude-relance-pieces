@@ -1,0 +1,75 @@
+{
+  "id": "alerteRelance001",
+  "name": "Alerte en cas d'échec (relance des pièces)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0000-4000-8000-000000000039",
+      "name": "En cas d'échec",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Un workflow qui échoue doit prévenir quelqu'un. Ici : un fichier d'alerte dans sortie/.\n// En production, remplacer le nœud suivant par un envoi d'email (Gmail, Outlook) ou un message Teams.\nconst e = $input.first().json;\nconst quand = $now.setZone('Europe/Paris');\nconst texte = [\n  `ALERTE : le workflow \"${e.workflow?.name}\" a échoué le ${quand.toFormat('dd/MM/yyyy à HH:mm')} (heure de Paris).`,\n  `Étape en échec : ${e.execution?.lastNodeExecuted || 'inconnue'}`,\n  `Message : ${e.execution?.error?.message || 'aucun message'}`,\n  e.execution?.url ? `Détail : ${e.execution.url}` : '',\n  'Aucune relance n\\'a été préparée pour ce lancement.',\n].filter(Boolean).join('\\n');\nreturn [{\n  json: { texte },\n  binary: { data: { data: Buffer.from(texte, 'utf8').toString('base64'), mimeType: 'text/plain', fileName: `ALERTE-${quand.toFormat('yyyy-MM-dd-HHmmss')}.txt`, fileExtension: 'txt' } },\n}];\n"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000040",
+      "name": "Message d'alerte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=./sortie/{{ $binary.data.fileName }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000041",
+      "name": "Écrire l'alerte",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "En cas d'échec": {
+      "main": [
+        [
+          {
+            "node": "Message d'alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message d'alerte": {
+      "main": [
+        [
+          {
+            "node": "Écrire l'alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "pinData": {}
+}
