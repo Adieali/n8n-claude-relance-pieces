@@ -9,8 +9,8 @@
         "width": 520,
         "height": 200
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000013",
-      "name": "Note 12",
+      "id": "a1b2c3d4-0000-4000-8000-000000000014",
+      "name": "Note 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -20,13 +20,13 @@
     },
     {
       "parameters": {
-        "content": "### Configuration\n`date_reference` vide = date du jour. Rempli pour rejouer la démo à l'identique.\n`simuler_erreur` = true glisse un montant inventé dans un email, pour montrer le contrôle.",
-        "width": 320,
-        "height": 180,
+        "content": "### Configuration\n`acces_claude` : `abonnement` (Claude Code connecté à votre abonnement) ou `api` (clé API rangée dans le credential « Anthropic API »).\n`date_reference` vide = date du jour.\n`simuler_erreur` = true glisse un montant inventé dans un email.",
+        "width": 340,
+        "height": 220,
         "color": 5
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000015",
-      "name": "Note 14",
+      "id": "a1b2c3d4-0000-4000-8000-000000000016",
+      "name": "Note 15",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -41,8 +41,8 @@
         "height": 200,
         "color": 5
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000017",
-      "name": "Note 16",
+      "id": "a1b2c3d4-0000-4000-8000-000000000018",
+      "name": "Note 17",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -52,18 +52,18 @@
     },
     {
       "parameters": {
-        "content": "### Claude\nConsigne du cabinet + format de réponse imposé (schéma JSON). En cas d'échec de l'appel, le client part en « à traiter à la main ».",
-        "width": 440,
-        "height": 160,
+        "content": "### Claude\nConsigne du cabinet + format de réponse imposé (schéma JSON), par l'API (en haut) ou par Claude Code et l'abonnement (en bas). Un appel en échec envoie le client en « à traiter à la main ».",
+        "width": 900,
+        "height": 140,
         "color": 6
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000019",
-      "name": "Note 18",
+      "id": "a1b2c3d4-0000-4000-8000-000000000020",
+      "name": "Note 19",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1320,
-        60
+        -40
       ]
     },
     {
@@ -73,18 +73,18 @@
         "height": 160,
         "color": 3
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000021",
-      "name": "Note 20",
+      "id": "a1b2c3d4-0000-4000-8000-000000000022",
+      "name": "Note 21",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2000,
-        60
+        2620,
+        40
       ]
     },
     {
       "parameters": {},
-      "id": "a1b2c3d4-0000-4000-8000-000000000022",
+      "id": "a1b2c3d4-0000-4000-8000-000000000023",
       "name": "Lancement manuel",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -107,7 +107,7 @@
           ]
         }
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000023",
+      "id": "a1b2c3d4-0000-4000-8000-000000000024",
       "name": "Chaque lundi à 8 h",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -164,18 +164,24 @@
             },
             {
               "id": "a1b2c3d4-0000-4000-8000-000000000008",
+              "name": "acces_claude",
+              "value": "abonnement",
+              "type": "string"
+            },
+            {
+              "id": "a1b2c3d4-0000-4000-8000-000000000009",
               "name": "modele",
               "value": "claude-opus-5-5",
               "type": "string"
             },
             {
-              "id": "a1b2c3d4-0000-4000-8000-000000000009",
+              "id": "a1b2c3d4-0000-4000-8000-000000000010",
               "name": "api_url",
               "value": "https://api.anthropic.com",
               "type": "string"
             },
             {
-              "id": "a1b2c3d4-0000-4000-8000-000000000010",
+              "id": "a1b2c3d4-0000-4000-8000-000000000011",
               "name": "simuler_erreur",
               "value": false,
               "type": "boolean"
@@ -184,7 +190,7 @@
         },
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000011",
+      "id": "a1b2c3d4-0000-4000-8000-000000000012",
       "name": "Configuration",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -198,7 +204,7 @@
         "fileSelector": "={{ $json.dossier }}/donnees/pieces-manquantes.csv",
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000024",
+      "id": "a1b2c3d4-0000-4000-8000-000000000025",
       "name": "Lire le fichier",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
@@ -216,7 +222,7 @@
           "headerRow": true
         }
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000025",
+      "id": "a1b2c3d4-0000-4000-8000-000000000026",
       "name": "Extraire le CSV",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
@@ -230,7 +236,7 @@
       "parameters": {
         "jsCode": "// Regroupe les lignes par client et calcule le niveau de relance.\r\n// Tout ce qui est chiffré (montants, total, ancienneté, niveau) se calcule ici, jamais par Claude.\r\nconst cfg = $('Configuration').first().json;\r\nconst entrees = $input.all();\r\n\r\nconst echec = entrees.find(i => i.json.error);\r\nif (echec) throw new Error(`Le fichier donnees/pieces-manquantes.csv est introuvable ou illisible (${echec.json.error.message || echec.json.error})`);\r\nconst lignes = entrees.map(i => i.json).filter(l => l.client_id);\r\nif (lignes.length === 0) throw new Error('Aucune ligne lue dans donnees/pieces-manquantes.csv (fichier absent ou vide)');\r\n\r\nconst jour = cfg.date_reference || $now.setZone('Europe/Paris').toFormat('yyyy-MM-dd');\r\nconst ecartJours = (de, a) => Math.round((Date.parse(a) - Date.parse(de)) / 86400000);\r\nconst enCentimes = (txt) => {\r\n  const c = Math.round(parseFloat(String(txt).replace(/[\\s\\u00a0\\u202f]/g, '').replace(',', '.')) * 100);\r\n  if (!Number.isFinite(c)) throw new Error(`Montant illisible dans le fichier (\"${txt}\")`);\r\n  return c;\r\n};\r\nconst enEuros = (c) => {\r\n  const [ent, dec] = (Math.abs(c) / 100).toFixed(2).split('.');\r\n  return (c < 0 ? '-' : '') + ent.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ',' + dec + ' €';\r\n};\r\nconst dateFr = (iso) => iso.split('-').reverse().join('/');\r\n\r\nconst TONS = {\r\n  1: 'Premier rappel : ton aimable, simple demande des pièces.',\r\n  2: `Relance avant l'échéance de TVA du ${dateFr(cfg.echeance_tva)} : ton cordial mais ferme, rappeler que ces pièces sont nécessaires pour la déclaration.`,\r\n  3: 'Dossier bloqué : ton ferme et courtois, expliquer que le dossier ne peut pas avancer sans ces pièces et proposer un appel.',\r\n};\r\n\r\nconst clients = new Map();\r\nfor (const l of lignes) {\r\n  if (!clients.has(l.client_id)) {\r\n    clients.set(l.client_id, {\r\n      client_id: l.client_id,\r\n      raison_sociale: l.raison_sociale,\r\n      contact: l.contact,\r\n      email: String(l.email || '').trim(),\r\n      tva_mensuelle: String(l.tva_mensuelle).trim().toLowerCase() === 'oui',\r\n      lignes: [],\r\n    });\r\n  }\r\n  const c = clients.get(l.client_id);\r\n  const centimes = enCentimes(l.montant);\r\n  c.lignes.push({ id: `L${c.lignes.length + 1}`, date: dateFr(l.date_operation), date_iso: l.date_operation, libelle: l.libelle, montant: enEuros(centimes), centimes });\r\n}\r\n\r\nreturn [...clients.values()].map(c => {\r\n  const plusAncienne = c.lignes.reduce((m, l) => (l.date_iso < m ? l.date_iso : m), c.lignes[0].date_iso);\r\n  const anciennete = ecartJours(plusAncienne, jour);\r\n  const avantEcheance = ecartJours(jour, cfg.echeance_tva);\r\n  const niveau = anciennete > cfg.jours_dossier_bloque ? 3\r\n    : (c.tva_mensuelle && avantEcheance >= 0 && avantEcheance <= cfg.jours_avant_echeance ? 2 : 1);\r\n  const total = c.lignes.reduce((s, l) => s + l.centimes, 0);\r\n  return { json: { ...c, date_du_jour: dateFr(jour), date_iso: jour, niveau, ton: TONS[niveau], anciennete_jours: anciennete, total: enEuros(total), total_centimes: total } };\r\n});\r\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000026",
+      "id": "a1b2c3d4-0000-4000-8000-000000000027",
       "name": "Préparer les dossiers",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -250,7 +256,7 @@
           },
           "conditions": [
             {
-              "id": "a1b2c3d4-0000-4000-8000-000000000027",
+              "id": "a1b2c3d4-0000-4000-8000-000000000028",
               "leftValue": "={{ $json.email }}",
               "rightValue": "",
               "operator": {
@@ -264,7 +270,7 @@
         },
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000028",
+      "id": "a1b2c3d4-0000-4000-8000-000000000029",
       "name": "Adresse email connue ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -275,15 +281,48 @@
     },
     {
       "parameters": {
-        "jsCode": "// La consigne du cabinet et le format de réponse imposé à Claude.\n// Le format (schéma JSON) garantit une réponse lisible par la suite du workflow.\nconst cfg = $('Configuration').first().json;\n\nconst FORMAT = {\n  type: 'object',\n  properties: {\n    objet: { type: 'string' },\n    corps: { type: 'string' },\n    lignes_citees: { type: 'array', items: { type: 'string' } },\n    questions: {\n      type: 'array',\n      items: {\n        type: 'object',\n        properties: { ligne: { type: 'string' }, raison: { type: 'string' } },\n        required: ['ligne', 'raison'],\n        additionalProperties: false,\n      },\n    },\n  },\n  required: ['objet', 'corps', 'lignes_citees', 'questions'],\n  additionalProperties: false,\n};\n\nconst CONSIGNE = `Tu rédiges, pour ${cfg.cabinet}, des emails de relance de pièces justificatives adressés à ses clients.\nRègles du cabinet :\n- Vouvoiement, français simple, 180 mots au plus pour le corps.\n- Respecte le niveau de relance indiqué et le ton attendu.\n- Cite chaque ligne fournie une seule fois, avec sa date et son montant recopiés exactement comme fournis.\n- N'écris aucune date, aucun montant ni aucun nom de fournisseur absent des données. Tu peux citer le total fourni.\n- Si un libellé ne permet pas de savoir à quoi correspond l'opération, ne devine pas : demande au client de quoi il s'agit, et ajoute la ligne dans \"questions\" avec la raison.\n- Ne demande jamais de coordonnées bancaires et n'évoque aucune pénalité.\n- Termine le corps par la signature : ${cfg.signataire}\n- \"lignes_citees\" contient l'identifiant (L1, L2...) de chaque ligne citée dans le corps.`;\n\nreturn $input.all().map(({ json: d }) => ({\n  json: {\n    client_id: d.client_id,\n    requete: {\n      model: cfg.modele,\n      max_tokens: 8000,\n      system: CONSIGNE,\n      output_config: { effort: 'low', format: { type: 'json_schema', schema: FORMAT } },\n      fallbacks: 'default',\n      messages: [{\n        role: 'user',\n        content: \"Prépare l'email de relance pour ce dossier :\\n\" + JSON.stringify({\n          client: d.raison_sociale,\n          contact: d.contact,\n          date_du_jour: d.date_du_jour,\n          niveau: d.niveau,\n          ton_attendu: d.ton,\n          lignes: d.lignes.map(({ id, date, libelle, montant }) => ({ id, date, libelle, montant })),\n          total: d.total,\n        }, null, 2),\n      }],\n    },\n  },\n}));\n"
+        "jsCode": "// La consigne du cabinet et le format de réponse imposé à Claude, pour les deux modes d'accès (API ou abonnement).\r\n// Le format (schéma JSON) garantit une réponse lisible par la suite du workflow.\r\nconst cfg = $('Configuration').first().json;\r\n\r\nconst FORMAT = {\r\n  type: 'object',\r\n  properties: {\r\n    objet: { type: 'string' },\r\n    corps: { type: 'string' },\r\n    lignes_citees: { type: 'array', items: { type: 'string' } },\r\n    questions: {\r\n      type: 'array',\r\n      items: {\r\n        type: 'object',\r\n        properties: { ligne: { type: 'string' }, raison: { type: 'string' } },\r\n        required: ['ligne', 'raison'],\r\n        additionalProperties: false,\r\n      },\r\n    },\r\n  },\r\n  required: ['objet', 'corps', 'lignes_citees', 'questions'],\r\n  additionalProperties: false,\r\n};\r\n\r\nconst CONSIGNE = `Tu rédiges, pour ${cfg.cabinet}, des emails de relance de pièces justificatives adressés à ses clients.\r\nRègles du cabinet :\r\n- Vouvoiement, français simple, 180 mots au plus pour le corps.\r\n- Respecte le niveau de relance indiqué et le ton attendu.\r\n- Cite chaque ligne fournie une seule fois, avec sa date et son montant recopiés exactement comme fournis.\r\n- N'écris aucune date, aucun montant ni aucun nom de fournisseur absent des données. Tu peux citer le total fourni.\r\n- Si un libellé ne permet pas de savoir à quoi correspond l'opération, ne devine pas : demande au client de quoi il s'agit, et ajoute la ligne dans \"questions\" avec la raison.\r\n- Ne demande jamais de coordonnées bancaires et n'évoque aucune pénalité.\r\n- Tu ne connais pas l'historique des échanges : n'affirme pas qu'une relance a déjà été envoyée.\r\n- Ne dis pas quel document suffit comme justificatif : demande la pièce, le cabinet jugera.\r\n- Termine le corps par la signature : ${cfg.signataire}\r\n- \"lignes_citees\" contient l'identifiant (L1, L2...) de chaque ligne citée dans le corps.`;\r\n\r\n// Mode « abonnement » : la même demande passe par Claude Code (claude -p), connecté à l'abonnement de l'utilisateur.\r\nconst SYSTEME_CC = \"Redaction d'emails de relance pour un cabinet comptable. Suis les regles et le format demandes.\";\r\nconst b64 = (s) => Buffer.from(s, 'utf8').toString('base64');\r\n\r\nreturn $input.all().map(({ json: d }) => {\r\n  const message = \"Prépare l'email de relance pour ce dossier :\\n\" + JSON.stringify({\r\n    client: d.raison_sociale,\r\n    contact: d.contact,\r\n    date_du_jour: d.date_du_jour,\r\n    niveau: d.niveau,\r\n    ton_attendu: d.ton,\r\n    lignes: d.lignes.map(({ id, date, libelle, montant }) => ({ id, date, libelle, montant })),\r\n    total: d.total,\r\n  }, null, 2);\r\n  const fichier = `${cfg.dossier}/sortie/demande-${d.client_id}.txt`;\r\n  return {\r\n    json: {\r\n      client_id: d.client_id,\r\n      requete: {\r\n        model: cfg.modele,\r\n        max_tokens: 8000,\r\n        system: CONSIGNE,\r\n        output_config: { effort: 'low', format: { type: 'json_schema', schema: FORMAT } },\r\n        fallbacks: 'default',\r\n        messages: [{ role: 'user', content: message }],\r\n      },\r\n      commande: [\r\n        'claude -p --output-format json',\r\n        `--model ${cfg.modele} --effort low`,\r\n        '--tools \"\" --strict-mcp-config --disable-slash-commands --no-session-persistence --setting-sources project',\r\n        `--system-prompt \"${SYSTEME_CC}\"`,\r\n        `--json-schema ${JSON.stringify(JSON.stringify(FORMAT))}`,\r\n        `< \"${fichier}\"`,\r\n      ].join(' '),\r\n    },\r\n    binary: { data: { data: b64(CONSIGNE + '\\n\\n' + message), mimeType: 'text/plain', fileName: `demande-${d.client_id}.txt`, fileExtension: 'txt' } },\r\n  };\r\n});\r\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000029",
+      "id": "a1b2c3d4-0000-4000-8000-000000000030",
       "name": "Construire la demande",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1340,
         240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0000-4000-8000-000000000031",
+              "leftValue": "={{ $('Configuration').first().json.acces_claude }}",
+              "rightValue": "api",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000032",
+      "name": "Accès par l'API ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        300
       ]
     },
     {
@@ -312,13 +351,13 @@
           "timeout": 120000
         }
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000030",
-      "name": "Appeler Claude",
+      "id": "a1b2c3d4-0000-4000-8000-000000000033",
+      "name": "Appeler Claude (API)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1560,
-        240
+        1780,
+        160
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -333,28 +372,71 @@
     },
     {
       "parameters": {
+        "operation": "write",
+        "fileName": "={{ $('Configuration').first().json.dossier }}/sortie/{{ $binary.data.fileName }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000034",
+      "name": "Écrire la demande",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "={{ $json.commande }}"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000035",
+      "name": "Appeler Claude Code (abonnement)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convertit la sortie de Claude Code (claude -p --output-format json) au format d'une réponse de l'API,\r\n// pour que le contrôle soit le même dans les deux modes d'accès.\r\nreturn $input.all().map(({ json: x }) => {\r\n  if (x.error) return { json: { error: { message: String(x.error.message || x.error) } } };\r\n  let r;\r\n  try { r = JSON.parse(x.stdout); } catch (e) {\r\n    return { json: { error: { message: `Sortie de Claude Code illisible (${String(x.stderr || x.stdout || '').slice(0, 300)})` } } };\r\n  }\r\n  if (r.is_error) return { json: { error: { message: String(r.result || r.subtype) } } };\r\n  if (!r.structured_output) return { json: { stop_reason: `sans réponse au format demandé (${r.subtype})` } };\r\n  const u = r.usage || {};\r\n  return {\r\n    json: {\r\n      model: Object.keys(r.modelUsage || {})[0],\r\n      content: [{ type: 'text', text: JSON.stringify(r.structured_output) }],\r\n      stop_reason: 'end_turn',\r\n      usage: {\r\n        input_tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0),\r\n        output_tokens: u.output_tokens || 0,\r\n      },\r\n    },\r\n  };\r\n});\r\n"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000036",
+      "name": "Lire la réponse de Claude Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        400
+      ]
+    },
+    {
+      "parameters": {
         "jsCode": "// Démonstration seulement. Si \"simuler_erreur\" vaut true dans la Configuration,\r\n// un montant inventé est glissé dans le premier email, pour montrer que le contrôle l'attrape.\r\nconst items = $input.all();\r\nif (!$('Configuration').first().json.simuler_erreur) return items;\r\n\r\nconst cible = items.find(it => !it.json.error && Array.isArray(it.json.content));\r\nconst bloc = cible && cible.json.content.find(b => b.type === 'text');\r\nif (bloc) {\r\n  const r = JSON.parse(bloc.text);\r\n  const modifie = r.corps.replace(/\\d[\\d \\u00a0\\u202f]*,\\d{2}\\s?€/, '2 450,00 €');\r\n  r.corps = modifie !== r.corps ? modifie : r.corps + '\\nLe montant total s\\'élève à 2 450,00 €.';\r\n  bloc.text = JSON.stringify(r);\r\n}\r\nreturn items;\r\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000031",
+      "id": "a1b2c3d4-0000-4000-8000-000000000037",
       "name": "Simuler une erreur (démo)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1780,
-        240
+        2440,
+        280
       ]
     },
     {
       "parameters": {
         "jsCode": "// Contrôle déterministe de chaque réponse de Claude, avant tout brouillon.\r\n// Un email n'est \"prêt\" que si chaque montant, chaque date et chaque ligne citée existent dans les données.\r\nconst cfg = $('Configuration').first().json;\r\nconst dossiers = Object.fromEntries($('Préparer les dossiers').all().map(i => [i.json.client_id, i.json]));\r\nconst demandes = $('Construire la demande').all();\r\n\r\nconst MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];\r\nconst versIso = (j, m, a) => `${a}-${String(m).padStart(2, '0')}-${String(j).padStart(2, '0')}`;\r\nconst RE_MONTANT = /(?<![\\d.,])(\\d{1,3}(?:[ \\u00a0\\u202f.]\\d{3})+|\\d+)(?:,(\\d{2}))?\\s?(?:€|euros?\\b|EUR\\b)/gi;\r\nconst RE_DATE = /\\b(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})\\b/g;\r\nconst RE_DATE_LETTRES = new RegExp(`\\\\b(\\\\d{1,2})(?:er)?\\\\s+(${MOIS.join('|')})\\\\s+(\\\\d{4})\\\\b`, 'gi');\r\n\r\nfunction controler(d, reponse) {\r\n  if (reponse.error) {\r\n    return { statut: 'a_traiter_a_la_main', raisons: [`Appel à Claude en échec : ${reponse.error.message || JSON.stringify(reponse.error)}`] };\r\n  }\r\n  if (reponse.stop_reason !== 'end_turn') {\r\n    return { statut: 'a_traiter_a_la_main', raisons: [`Réponse incomplète ou refusée (stop_reason : ${reponse.stop_reason})`] };\r\n  }\r\n  const bloc = (reponse.content || []).find(b => b.type === 'text');\r\n  let r;\r\n  try { r = JSON.parse(bloc.text); } catch (e) {\r\n    return { statut: 'a_verifier', raisons: ['Réponse illisible : le JSON attendu est invalide'] };\r\n  }\r\n\r\n  const raisons = [];\r\n  for (const champ of ['objet', 'corps']) {\r\n    if (typeof r[champ] !== 'string' || !r[champ].trim()) raisons.push(`Champ \"${champ}\" vide ou absent`);\r\n  }\r\n  r.lignes_citees = Array.isArray(r.lignes_citees) ? r.lignes_citees : [];\r\n  r.questions = Array.isArray(r.questions) ? r.questions : [];\r\n\r\n  const ids = new Set(d.lignes.map(l => l.id));\r\n  for (const id of r.lignes_citees) if (!ids.has(id)) raisons.push(`Ligne inconnue citée : ${id}`);\r\n  for (const id of ids) if (!r.lignes_citees.includes(id)) raisons.push(`Ligne oubliée : ${id}`);\r\n  for (const q of r.questions) if (!ids.has(q.ligne)) raisons.push(`Question sur une ligne inconnue : ${q.ligne}`);\r\n\r\n  const texte = `${r.objet || ''}\\n${r.corps || ''}`;\r\n  const montantsConnus = new Set([...d.lignes.map(l => Math.abs(l.centimes)), Math.abs(d.total_centimes)]);\r\n  for (const m of texte.matchAll(RE_MONTANT)) {\r\n    const centimes = parseInt(m[1].replace(/[ \\u00a0\\u202f.]/g, ''), 10) * 100 + (m[2] ? parseInt(m[2], 10) : 0);\r\n    if (!montantsConnus.has(centimes)) raisons.push(`Montant absent des données : ${m[0].trim()}`);\r\n  }\r\n\r\n  const datesConnues = new Set([...d.lignes.map(l => l.date_iso), d.date_iso, cfg.echeance_tva]);\r\n  for (const m of texte.matchAll(RE_DATE)) {\r\n    if (!datesConnues.has(versIso(m[1], m[2], m[3]))) raisons.push(`Date absente des données : ${m[0]}`);\r\n  }\r\n  for (const m of texte.matchAll(RE_DATE_LETTRES)) {\r\n    if (!datesConnues.has(versIso(m[1], MOIS.indexOf(m[2].toLowerCase()) + 1, m[3]))) raisons.push(`Date absente des données : ${m[0]}`);\r\n  }\r\n\r\n  return { statut: raisons.length ? 'a_verifier' : 'pret', raisons, email_propose: r };\r\n}\r\n\r\nreturn $input.all().map((item, i) => {\r\n  const d = dossiers[demandes[i].json.client_id];\r\n  const resultat = controler(d, item.json);\r\n  return {\r\n    json: {\r\n      ...d,\r\n      ...resultat,\r\n      modele: item.json.model || cfg.modele,\r\n      jetons_entree: item.json.usage ? item.json.usage.input_tokens : 0,\r\n      jetons_sortie: item.json.usage ? item.json.usage.output_tokens : 0,\r\n    },\r\n  };\r\n});\r\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000032",
+      "id": "a1b2c3d4-0000-4000-8000-000000000038",
       "name": "Contrôler la réponse",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
-        240
+        2660,
+        280
       ]
     },
     {
@@ -368,7 +450,7 @@
           },
           "conditions": [
             {
-              "id": "a1b2c3d4-0000-4000-8000-000000000033",
+              "id": "a1b2c3d4-0000-4000-8000-000000000039",
               "leftValue": "={{ $json.statut }}",
               "rightValue": "pret",
               "operator": {
@@ -381,26 +463,26 @@
         },
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000034",
+      "id": "a1b2c3d4-0000-4000-8000-000000000040",
       "name": "Prêt ?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2240,
-        160
+        2880,
+        200
       ]
     },
     {
       "parameters": {
         "jsCode": "// Un fichier .eml par client prêt. L'en-tête X-Unsent fait qu'Outlook l'ouvre comme un brouillon à relire puis envoyer.\nconst b64 = (s) => Buffer.from(s, 'utf8').toString('base64');\n\nreturn $input.all().map(({ json: d }) => {\n  const eml = [\n    'X-Unsent: 1',\n    `To: ${d.email}`,\n    `Subject: =?UTF-8?B?${b64(d.email_propose.objet)}?=`,\n    'MIME-Version: 1.0',\n    'Content-Type: text/plain; charset=UTF-8',\n    'Content-Transfer-Encoding: base64',\n    '',\n    b64(d.email_propose.corps).replace(/.{76}/g, '$&\\r\\n'),\n    '',\n  ].join('\\r\\n');\n  return {\n    json: { client_id: d.client_id, date_iso: d.date_iso },\n    binary: { data: { data: b64(eml), mimeType: 'message/rfc822', fileName: `${d.date_iso}-${d.client_id}-brouillon.eml`, fileExtension: 'eml' } },\n  };\n});\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000035",
+      "id": "a1b2c3d4-0000-4000-8000-000000000041",
       "name": "Préparer le brouillon (.eml)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2460,
-        140
+        3100,
+        180
       ]
     },
     {
@@ -409,26 +491,26 @@
         "fileName": "={{ $('Configuration').first().json.dossier }}/sortie/{{ $binary.data.fileName }}",
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000036",
+      "id": "a1b2c3d4-0000-4000-8000-000000000042",
       "name": "Écrire le brouillon",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2680,
-        140
+        3320,
+        180
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Le récapitulatif du lancement : ce que le collaborateur relit avant d'envoyer quoi que ce soit.\r\nconst cfg = $('Configuration').first().json;\r\nconst controles = $input.all().map(i => i.json);\r\nconst sansEmail = $('Préparer les dossiers').all().map(i => i.json).filter(d => !d.email)\r\n  .map(d => ({ ...d, statut: 'a_traiter_a_la_main', raisons: ['Aucune adresse email dans le fichier : le workflow ne devine pas le destinataire'] }));\r\nconst dossiers = [...controles, ...sansEmail].sort((a, b) => a.client_id.localeCompare(b.client_id));\r\n\r\nconst h = (s) => String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\r\nconst LIBELLES = { pret: 'Prêt : brouillon créé', a_verifier: 'À vérifier : aucun brouillon', a_traiter_a_la_main: 'À traiter à la main' };\r\nconst NIVEAUX = { 1: 'Niveau 1 : premier rappel', 2: \"Niveau 2 : avant l'échéance de TVA\", 3: 'Niveau 3 : dossier bloqué' };\r\nconst compte = (s) => dossiers.filter(d => d.statut === s).length;\r\nconst jour = dossiers.length ? dossiers[0].date_iso : '';\r\nconst jetons = controles.reduce((t, d) => [t[0] + (d.jetons_entree || 0), t[1] + (d.jetons_sortie || 0)], [0, 0]);\r\n\r\nconst carte = (d) => {\r\n  const questions = new Map((d.email_propose?.questions || []).map(q => [q.ligne, q.raison]));\r\n  const lignes = d.lignes.map(l => `<tr><td>${h(l.id)}</td><td>${h(l.date)}</td><td>${h(l.libelle)}</td><td class=\"num\">${h(l.montant)}</td><td>${h(questions.get(l.id) || '')}</td></tr>`).join('');\r\n  const raisons = d.raisons?.length ? `<ul class=\"raisons\">${d.raisons.map(r => `<li>${h(r)}</li>`).join('')}</ul>` : '';\r\n  const email = d.email_propose ? `<div class=\"email\"><b>Objet : ${h(d.email_propose.objet)}</b><pre>${h(d.email_propose.corps)}</pre></div>` : '';\r\n  return `<section class=\"carte ${d.statut}\">\r\n  <h2>${h(d.client_id)} · ${h(d.raison_sociale)} <span class=\"statut\">${LIBELLES[d.statut]}</span></h2>\r\n  <p class=\"meta\">${NIVEAUX[d.niveau]} · pièce la plus ancienne : ${d.anciennete_jours} jours · ${h(d.email || 'pas d\\'email')}</p>\r\n  ${raisons}\r\n  <table><tr><th>Ligne</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Question posée au client</th></tr>${lignes}\r\n  <tr><td colspan=\"3\"><b>Total</b></td><td class=\"num\"><b>${h(d.total)}</b></td><td></td></tr></table>\r\n  ${email}\r\n</section>`;\r\n};\r\n\r\nconst html = `<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Relances du ${h(jour)}</title><style>\r\nbody{font-family:\"Segoe UI\",Arial,sans-serif;max-width:900px;margin:24px auto;color:#1f2937;padding:0 16px}\r\nh1{font-size:22px;margin-bottom:4px}.resume{display:flex;gap:12px;margin:16px 0}\r\n.resume div{flex:1;border-radius:8px;padding:10px 12px;font-size:14px}.resume b{display:block;font-size:24px}\r\n.carte{border:1px solid #d1d5db;border-left:6px solid #9ca3af;border-radius:8px;padding:12px 16px;margin:14px 0}\r\n.pret{border-left-color:#15803d}.a_verifier{border-left-color:#b45309}.a_traiter_a_la_main{border-left-color:#b91c1c}\r\n.r-pret{background:#dcfce7}.r-a_verifier{background:#fef3c7}.r-a_traiter_a_la_main{background:#fee2e2}\r\nh2{font-size:16px;margin:0 0 4px}.statut{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:#f3f4f6;margin-left:8px}\r\n.meta{color:#6b7280;font-size:13px;margin:0 0 8px}table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}\r\nth,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:left}.num{text-align:right;white-space:nowrap}\r\n.raisons{color:#92400e;font-size:13px;margin:4px 0}.email{background:#f9fafb;border-radius:6px;padding:8px 12px;font-size:13px}\r\npre{white-space:pre-wrap;font-family:inherit;margin:6px 0 0}footer{color:#6b7280;font-size:12px;margin-top:20px}\r\n</style></head><body>\r\n<h1>Relances de pièces du ${h(jour.split('-').reverse().join('/'))}</h1>\r\n<p>${h(cfg.cabinet)} · rien n'est envoyé sans relecture.</p>\r\n<div class=\"resume\"><div class=\"r-pret\"><b>${compte('pret')}</b>brouillons prêts à relire</div>\r\n<div class=\"r-a_verifier\"><b>${compte('a_verifier')}</b>à vérifier par un collaborateur</div>\r\n<div class=\"r-a_traiter_a_la_main\"><b>${compte('a_traiter_a_la_main')}</b>à traiter à la main</div></div>\r\n${dossiers.map(carte).join('\\n')}\r\n<footer>Modèle : ${h(controles[0]?.modele || cfg.modele)} · ${controles.length} appels à Claude · ${jetons[0]} jetons en entrée, ${jetons[1]} en sortie.</footer>\r\n</body></html>`;\r\n\r\nreturn [{\r\n  json: { date_iso: jour, prets: compte('pret'), a_verifier: compte('a_verifier'), a_la_main: compte('a_traiter_a_la_main') },\r\n  binary: { data: { data: Buffer.from(html, 'utf8').toString('base64'), mimeType: 'text/html', fileName: `${jour}-recapitulatif.html`, fileExtension: 'html' } },\r\n}];\r\n"
+        "jsCode": "// Le récapitulatif du lancement : ce que le collaborateur relit avant d'envoyer quoi que ce soit.\r\nconst cfg = $('Configuration').first().json;\r\nconst controles = $input.all().map(i => i.json);\r\nconst sansEmail = $('Préparer les dossiers').all().map(i => i.json).filter(d => !d.email)\r\n  .map(d => ({ ...d, statut: 'a_traiter_a_la_main', raisons: ['Aucune adresse email dans le fichier : le workflow ne devine pas le destinataire'] }));\r\nconst dossiers = [...controles, ...sansEmail].sort((a, b) => a.client_id.localeCompare(b.client_id));\r\n\r\nconst h = (s) => String(s ?? '').replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\r\nconst LIBELLES = { pret: 'Prêt : brouillon créé', a_verifier: 'À vérifier : aucun brouillon', a_traiter_a_la_main: 'À traiter à la main' };\r\nconst NIVEAUX = { 1: 'Niveau 1 : premier rappel', 2: \"Niveau 2 : avant l'échéance de TVA\", 3: 'Niveau 3 : dossier bloqué' };\r\nconst compte = (s) => dossiers.filter(d => d.statut === s).length;\r\nconst jour = dossiers.length ? dossiers[0].date_iso : '';\r\nconst jetons = controles.reduce((t, d) => [t[0] + (d.jetons_entree || 0), t[1] + (d.jetons_sortie || 0)], [0, 0]);\r\n\r\nconst carte = (d) => {\r\n  const questions = new Map((d.email_propose?.questions || []).map(q => [q.ligne, q.raison]));\r\n  const lignes = d.lignes.map(l => `<tr><td>${h(l.id)}</td><td>${h(l.date)}</td><td>${h(l.libelle)}</td><td class=\"num\">${h(l.montant)}</td><td>${h(questions.get(l.id) || '')}</td></tr>`).join('');\r\n  const raisons = d.raisons?.length ? `<ul class=\"raisons\">${d.raisons.map(r => `<li>${h(r)}</li>`).join('')}</ul>` : '';\r\n  const email = d.email_propose ? `<div class=\"email\"><b>Objet : ${h(d.email_propose.objet)}</b><pre>${h(d.email_propose.corps)}</pre></div>` : '';\r\n  return `<section class=\"carte ${d.statut}\">\r\n  <h2>${h(d.client_id)} · ${h(d.raison_sociale)} <span class=\"statut\">${LIBELLES[d.statut]}</span></h2>\r\n  <p class=\"meta\">${NIVEAUX[d.niveau]} · pièce la plus ancienne : ${d.anciennete_jours} jours · ${h(d.email || 'pas d\\'email')}</p>\r\n  ${raisons}\r\n  <table><tr><th>Ligne</th><th>Date</th><th>Libellé</th><th>Montant</th><th>Question posée au client</th></tr>${lignes}\r\n  <tr><td colspan=\"3\"><b>Total</b></td><td class=\"num\"><b>${h(d.total)}</b></td><td></td></tr></table>\r\n  ${email}\r\n</section>`;\r\n};\r\n\r\nconst html = `<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Relances du ${h(jour)}</title><style>\r\nbody{font-family:\"Segoe UI\",Arial,sans-serif;max-width:900px;margin:24px auto;color:#1f2937;padding:0 16px}\r\nh1{font-size:22px;margin-bottom:4px}.resume{display:flex;gap:12px;margin:16px 0}\r\n.resume div{flex:1;border-radius:8px;padding:10px 12px;font-size:14px}.resume b{display:block;font-size:24px}\r\n.carte{border:1px solid #d1d5db;border-left:6px solid #9ca3af;border-radius:8px;padding:12px 16px;margin:14px 0}\r\n.pret{border-left-color:#15803d}.a_verifier{border-left-color:#b45309}.a_traiter_a_la_main{border-left-color:#b91c1c}\r\n.r-pret{background:#dcfce7}.r-a_verifier{background:#fef3c7}.r-a_traiter_a_la_main{background:#fee2e2}\r\nh2{font-size:16px;margin:0 0 4px}.statut{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:#f3f4f6;margin-left:8px}\r\n.meta{color:#6b7280;font-size:13px;margin:0 0 8px}table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}\r\nth,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:left}.num{text-align:right;white-space:nowrap}\r\n.raisons{color:#92400e;font-size:13px;margin:4px 0}.email{background:#f9fafb;border-radius:6px;padding:8px 12px;font-size:13px}\r\npre{white-space:pre-wrap;font-family:inherit;margin:6px 0 0}footer{color:#6b7280;font-size:12px;margin-top:20px}\r\n</style></head><body>\r\n<h1>Relances de pièces du ${h(jour.split('-').reverse().join('/'))}</h1>\r\n<p>${h(cfg.cabinet)} · rien n'est envoyé sans relecture.</p>\r\n<div class=\"resume\"><div class=\"r-pret\"><b>${compte('pret')}</b>brouillons prêts à relire</div>\r\n<div class=\"r-a_verifier\"><b>${compte('a_verifier')}</b>à vérifier par un collaborateur</div>\r\n<div class=\"r-a_traiter_a_la_main\"><b>${compte('a_traiter_a_la_main')}</b>à traiter à la main</div></div>\r\n${dossiers.map(carte).join('\\n')}\r\n<footer>Accès : ${cfg.acces_claude === 'api' ? 'API Claude' : 'abonnement, via Claude Code'} · modèle : ${h(controles[0]?.modele || cfg.modele)} · ${controles.length} appels à Claude · ${jetons[0]} jetons en entrée, ${jetons[1]} en sortie.</footer>\r\n</body></html>`;\r\n\r\nreturn [{\r\n  json: { date_iso: jour, prets: compte('pret'), a_verifier: compte('a_verifier'), a_la_main: compte('a_traiter_a_la_main') },\r\n  binary: { data: { data: Buffer.from(html, 'utf8').toString('base64'), mimeType: 'text/html', fileName: `${jour}-recapitulatif.html`, fileExtension: 'html' } },\r\n}];\r\n"
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000037",
+      "id": "a1b2c3d4-0000-4000-8000-000000000043",
       "name": "Récapitulatif HTML",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2240,
-        380
+        2880,
+        420
       ]
     },
     {
@@ -437,13 +519,13 @@
         "fileName": "={{ $('Configuration').first().json.dossier }}/sortie/{{ $binary.data.fileName }}",
         "options": {}
       },
-      "id": "a1b2c3d4-0000-4000-8000-000000000038",
+      "id": "a1b2c3d4-0000-4000-8000-000000000044",
       "name": "Écrire le récapitulatif",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2460,
-        380
+        3100,
+        420
       ]
     }
   ],
@@ -530,14 +612,65 @@
       "main": [
         [
           {
-            "node": "Appeler Claude",
+            "node": "Accès par l'API ?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Appeler Claude": {
+    "Accès par l'API ?": {
+      "main": [
+        [
+          {
+            "node": "Appeler Claude (API)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Écrire la demande",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appeler Claude (API)": {
+      "main": [
+        [
+          {
+            "node": "Simuler une erreur (démo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Écrire la demande": {
+      "main": [
+        [
+          {
+            "node": "Appeler Claude Code (abonnement)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appeler Claude Code (abonnement)": {
+      "main": [
+        [
+          {
+            "node": "Lire la réponse de Claude Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la réponse de Claude Code": {
       "main": [
         [
           {

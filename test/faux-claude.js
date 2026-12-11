@@ -1,9 +1,9 @@
-// Faux serveur de l'API Claude pour les tests : il vérifie la forme de chaque requête
+// Faux serveur de l'API Claude pour les tests (mode « api ») : il vérifie la forme de chaque requête
 // (en-têtes, format de réponse imposé) et répond un email construit à partir des données reçues.
 const http = require('http');
 
-function repondre(requete) {
-  const dossier = JSON.parse(requete.messages[0].content.split('\n').slice(1).join('\n'));
+// L'email que rédigerait Claude, construit à partir des données du dossier.
+function rediger(dossier) {
   const flous = dossier.lignes.filter(l => /^VIR SEPA \d+$/.test(l.libelle));
   const r = {
     objet: `Pièces justificatives manquantes : ${dossier.client}`,
@@ -21,6 +21,11 @@ function repondre(requete) {
     lignes_citees: dossier.lignes.map(l => l.id),
     questions: flous.map(l => ({ ligne: l.id, raison: 'Le libellé ne permet pas de savoir de quelle opération il s\'agit.' })),
   };
+  return r;
+}
+
+function repondre(requete) {
+  const r = rediger(JSON.parse(requete.messages[0].content.split('\n').slice(1).join('\n')));
   return {
     id: 'msg_test', type: 'message', role: 'assistant', model: requete.model,
     content: [{ type: 'text', text: JSON.stringify(r) }],
@@ -54,4 +59,4 @@ function demarrer(port) {
   return new Promise(ok => serveur.listen(port, () => ok({ serveur, recues })));
 }
 
-module.exports = { demarrer };
+module.exports = { demarrer, rediger };
