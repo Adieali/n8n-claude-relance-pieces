@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relances de pièces avec Claude</title>
+<meta name="claude:search" content="Page de présentation d'un projet d'automatisation pour cabinet comptable : un workflow n8n qui fait rédiger par l'IA Claude des emails de relance de justificatifs, avec un contrôle automatique et une relecture humaine. Elle explique le projet en langage simple, montre une erreur arrêtée par le contrôle et renvoie vers une mini-formation et le code sur GitHub. Sorte de portfolio d'une page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE  document de présentation, calme et net, pour un lecteur sans culture technique
+   IDEA   le dossier d'un cabinet comptable : un relevé bancaire annoté, un brouillon d'email vérifié, une décision
+   PICTURE le mécanisme en trois pièces posées côte à côte : relevé, brouillon contrôlé, décision du collaborateur
+   COLOUR blanc, encre, sarcelle profonde #0b5d63 qui mène, rouge sobre pour l'erreur, gris de filet
+   TYPE   Libre Caslon Text pour les titres, Inter pour le texte
+   LAYOUT titre sur toute la largeur, image du mécanisme dessous sur une bande pleine ; au téléphone, les pièces s'empilent */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8ecea);--soft:light-dark(#4a5057,#a9b4b2);--rule:light-dark(#d9dcdf,#2a3538);--panel:light-dark(#f2f5f5,#141f23);--card:light-dark(#ffffff,#1a272b);--teal:light-dark(#0b5d63,#6cc7c8);--on-teal:light-dark(#ffffff,#0d1416);--tint:light-dark(#e1efef,#173a3f);--err:light-dark(#a4262c,#f4979b);--err-tint:light-dark(#fbeaea,#3b1d20)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,52px);max-width:22ch}
+h2{font-size:clamp(26px,3vw,36px)}
+h3{font-size:20px;line-height:1.3}
+p{margin:0}
+a{color:var(--teal)}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding-block:18px;border-bottom:1px solid var(--rule)}
+.top b{font-weight:600}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.top nav a{text-decoration:none;font-weight:600;padding:10px 0}
+.hero .wrap{display:grid;gap:20px}
+.lead{font-size:19px;color:var(--soft);max-width:62ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--teal)}
+.btn.main{background:var(--teal);color:var(--on-teal)}
+.btn.alt{color:var(--teal)}
+.btn:focus-visible,.top nav a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.note{font-size:14px;color:var(--soft)}
+.mech{background:var(--panel);border-block:1px solid var(--rule)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.25fr) 40px minmax(0,.9fr);align-items:stretch}
+.piece{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 0 var(--rule)}
+.step{font-size:14px;color:var(--teal);font-weight:600}
+.arrow{display:grid;place-items:center;color:var(--teal)}
+.arrow svg{width:28px;height:28px}
+.stmt{width:100%;border-collapse:collapse;font-size:14px}
+.stmt td{padding:8px 4px;border-top:1px solid var(--rule);vertical-align:top}
+.stmt td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stmt .date{white-space:nowrap;color:var(--soft);width:3.6em}
+.stmt tr.miss td{background:var(--tint)}
+.tag{display:inline-block;font-size:13px;color:var(--teal);font-weight:600}
+.mail{font-size:15px;line-height:1.55;display:grid;gap:8px}
+.mail .obj{border-bottom:1px solid var(--rule);padding-bottom:8px;font-weight:600}
+.ok{border-bottom:2px solid var(--teal);white-space:nowrap}
+.ok::after{content:" vérifié";font-size:12px;color:var(--teal);font-weight:600;vertical-align:super}
+.status{display:grid;gap:8px;font-size:15px}
+.status div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:var(--panel)}
+.status .here{background:var(--tint);border:2px solid var(--teal)}
+.status b{color:var(--teal);white-space:nowrap}
+.sign{border-top:1px dashed var(--rule);padding-top:12px;font-size:15px;color:var(--soft)}
+.cap{margin-top:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:28px}
+.cols p+p{margin-top:10px}
+.cols ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.error{background:#0b4f54;color:#eef6f5}
+.error h2{color:#ffffff}
+.error .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.error p{color:#d5e8e6}
+.error p+p{margin-top:14px}
+.error .bad{color:#ffd2d4;font-weight:600}
+.error figure{margin:0}
+.error img{border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.error figcaption{font-size:14px;margin-top:10px;color:#cfe3e1}
+.course .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.course ol{margin:16px 0 0;padding-left:22px;display:grid;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.facts div{border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.facts span{display:block;font-size:14px;color:var(--soft)}
+.shows{border-top:1px solid var(--rule)}
+.shows ul{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.shows li{padding:14px 0;border-top:1px solid var(--rule)}
+.shows li b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-size:19px;font-weight:700}
+.lex{background:var(--panel);border-top:1px solid var(--rule)}
+.lex dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px;margin:24px 0 0}
+.lex dt{font-weight:600}
+.lex dd{margin:4px 0 0;color:var(--soft)}
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font-size:15px}
+footer a{color:var(--bg)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow svg{transform:rotate(90deg)}.cols,.lex dl{grid-template-columns:minmax(0,1fr)}.error .wrap,.course .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.shows ul,.facts{grid-template-columns:minmax(0,1fr)}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="band top" style="padding-block:14px">
+<b>Maxim Eric ADIE ALI</b>
+<nav aria-label="Liens principaux">
+<a href="https://claude.ai/artifact/RihbdJofumn34ctPdkrEZu">La mini-formation</a>
+<a href="https://github.com/Adieali/n8n-claude-relance-pieces">Le code sur GitHub</a>
+</nav>
+</header>
+
+<main>
+<section class="band hero">
+<div class="wrap">
+<h1>Faire rédiger les relances d’un cabinet comptable par une IA, sans perdre le contrôle</h1>
+<p class="lead">J’ai construit un outil qui prépare chaque lundi les emails demandant aux clients leurs justificatifs manquants. L’IA Claude écrit les emails, un contrôle automatique vérifie chaque montant, et un collaborateur relit avant d’envoyer. J’en ai tiré une mini-formation de 30 minutes.</p>
+<div class="actions">
+<a class="btn main" href="https://claude.ai/artifact/RihbdJofumn34ctPdkrEZu">Voir la mini-formation</a>
+<a class="btn alt" href="https://github.com/Adieali/n8n-claude-relance-pieces">Voir le code sur GitHub</a>
+</div>
+</div>
+</section>
+
+<section class="band mech" aria-labelledby="t-mech">
+<div class="wrap">
+<h2 id="t-mech" style="font-size:20px">Ce que fait l’outil, sur un client</h2>
+<div class="flow" style="margin-top:20px">
+<article class="piece">
+<p class="step">D’abord, le relevé</p>
+<h3>Trois opérations sans justificatif</h3>
+<table class="stmt">
+<tr class="miss"><td class="date">04/11</td><td>Prélèvement Orange</td><td>42,99 €</td></tr>
+<tr class="miss"><td class="date">12/11</td><td>Carte bancaire Metro</td><td>318,40 €</td></tr>
+<tr class="miss"><td class="date">21/11</td><td>Virement « VIR SEPA 4471 »</td><td>1 250,00 €</td></tr>
+</table>
+<p class="tag">Échéance de TVA dans 5 jours : relance cordiale mais ferme</p>
+</article>
+<div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+<article class="piece">
+<p class="step">Ensuite, Claude rédige et le contrôle vérifie</p>
+<div class="mail">
+<p class="obj">Objet : pièces justificatives manquantes</p>
+<p>Bonjour Madame Fabre,</p>
+<p>Il nous manque les justificatifs du prélèvement Orange du 04/11/2026 (<span class="ok">42,99 €</span>), du paiement chez Metro du 12/11/2026 (<span class="ok">318,40 €</span>) et du virement du 21/11/2026 (<span class="ok">1 250,00 €</span>).</p>
+<p>Pouvez-vous nous préciser à quoi correspond ce virement ?</p>
+</div>
+</article>
+<div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+<article class="piece">
+<p class="step">Enfin, le collaborateur décide</p>
+<div class="status">
+<div class="here"><span>Prêt à relire : tout est vérifié</span><b>ce client</b></div>
+<div><span>À vérifier : un chiffre ne correspond pas</span></div>
+<div><span>À traiter à la main : pas d’email connu</span></div>
+</div>
+<p class="sign">Aucun email ne part tout seul : le collaborateur relit chaque brouillon et l’envoie lui-même.</p>
+</article>
+</div>
+<p class="note cap">Exemple construit sur les données fictives de la démonstration. Les montants marqués « vérifié » ont été retrouvés dans le relevé.</p>
+</div>
+</section>
+
+<section class="band" aria-labelledby="t-why">
+<div class="wrap">
+<h2 id="t-why">Le besoin, et comment l’outil y répond</h2>
+<div class="cols">
+<div>
+<h3>Le problème</h3>
+<p>Chaque semaine, un cabinet comptable réclame à ses clients les factures et justificatifs qui manquent pour certaines opérations bancaires. La tâche est répétitive, le ton doit suivre l’urgence, et un montant faux dans un email fait mauvaise impression.</p>
+</div>
+<div>
+<h3>Ce que fait l’outil</h3>
+<ul>
+<li>Il lit la liste des opérations bancaires sans justificatif.</li>
+<li>Il calcule, avec des règles fixes, l’urgence de chaque relance.</li>
+<li>Il demande à Claude un email par client, au bon ton.</li>
+<li>Il vérifie chaque montant et chaque date de l’email.</li>
+<li>Il prépare des brouillons, sans rien envoyer.</li>
+</ul>
+</div>
+<div>
+<h3>Pourquoi ainsi</h3>
+<p>Une IA écrit bien mais peut se tromper sur un chiffre. Les calculs restent donc à des règles vérifiables, l’IA met en mots, et la décision d’envoyer reste humaine.</p>
+<p>Le cabinet choisit comment accéder à Claude : avec un abonnement, ou avec une clé payée à l’usage, selon ses règles sur les données.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band error" aria-labelledby="t-err">
+<div class="wrap">
+<div>
+<h2 id="t-err">Quand l’IA se trompe, le brouillon est bloqué</h2>
+<p style="margin-top:16px">Pour la démonstration, j’ai volontairement glissé une erreur dans un email : <span class="bad">2 450,00 €</span> annoncés pour un abonnement téléphonique de 42,99 €. Le contrôle ne retrouve pas ce montant dans le relevé, bloque le brouillon et affiche la raison au collaborateur.</p>
+<p>Un client sans adresse email n’est pas oublié : il apparaît « à traiter à la main ». Si l’outil tombe en panne, une alerte prévient quelqu’un.</p>
+<p>Ces garde-fous viennent d’erreurs que j’ai vécues sur un précédent projet de tri automatique de CV.</p>
+</div>
+<figure>
+<img src="recapitulatif-extrait.png" width="950" height="666" alt="Récapitulatif des relances du 14/12/2026 : 2 brouillons prêts à relire, 1 à vérifier, 1 à traiter à la main. Le dossier Atelier Pivoine SARL est marqué « À vérifier : aucun brouillon » avec la raison « Montant absent des données : 2 450,00 € ».">
+<figcaption>Le récapitulatif produit par l’outil, tel que le collaborateur le voit.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band course" aria-labelledby="t-course">
+<div class="wrap">
+<div>
+<h2 id="t-course">La mini-formation</h2>
+<p style="margin-top:16px">Treize diapositives pour apprendre à construire et à surveiller ce type d’outil. Chaque diapositive porte des notes pour le formateur.</p>
+<div class="facts">
+<div><span>Durée</span>30 minutes, exercice compris</div>
+<div><span>Public</span>Collaborateurs de cabinet, débutants avec n8n</div>
+</div>
+<div class="actions" style="margin-top:20px">
+<a class="btn main" href="https://claude.ai/artifact/RihbdJofumn34ctPdkrEZu">Ouvrir la mini-formation</a>
+</div>
+</div>
+<div>
+<h3>Au programme</h3>
+<ol>
+<li>Le besoin du cabinet et le partage des rôles entre le calcul, l’IA et le collaborateur.</li>
+<li>Le fonctionnement pas à pas, jusqu’au contrôle des réponses.</li>
+<li>Les deux façons d’accéder à Claude, et ce qu’elles changent pour les données des clients.</li>
+<li>Un exercice où l’on prédit le résultat avant de le vérifier, puis un vrai ou faux.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band shows" aria-labelledby="t-shows">
+<div class="wrap">
+<h2 id="t-shows">Ce que ce projet montre de ma façon de travailler</h2>
+<ul>
+<li><b>Mettre l’IA au bon endroit</b>Elle rédige ; les chiffres et les décisions restent à des règles claires et à un humain.</li>
+<li><b>Prévoir les erreurs</b>Chaque cas difficile a une sortie visible, rien ne disparaît sans que personne le sache.</li>
+<li><b>Vérifier son travail</b>Un test automatique rejoue toute la démonstration et contrôle chaque résultat.</li>
+<li><b>Transmettre</b>Le projet devient une formation courte, avec un exercice et des questions pour ancrer les notions.</li>
+</ul>
+</div>
+</section>
+
+<section class="band lex" aria-labelledby="t-lex">
+<div class="wrap">
+<h2 id="t-lex">Petit lexique</h2>
+<dl>
+<div><dt>n8n</dt><dd>Un logiciel qui enchaîne des tâches automatiquement, en reliant des blocs à l’écran plutôt qu’en écrivant tout un programme.</dd></div>
+<div><dt>Workflow</dt><dd>La suite d’étapes que n8n exécute, ici de la lecture du relevé jusqu’aux brouillons.</dd></div>
+<div><dt>Claude</dt><dd>L’intelligence artificielle de l’entreprise Anthropic, utilisée ici pour rédiger les emails.</dd></div>
+<div><dt>GitHub</dt><dd>Le site où les développeurs publient leur code. Le projet s’y consulte sans créer de compte.</dd></div>
+<div><dt>Brouillon</dt><dd>Un email rédigé mais pas envoyé, que le collaborateur relit avant de l’envoyer.</dd></div>
+<div><dt>Clé API</dt><dd>Un accès à Claude réservé aux logiciels, facturé selon l’usage.</dd></div>
+</dl>
+</div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:24px">
+<div class="wrap">
+<span>Maxim Eric ADIE ALI, décembre 2026. Toutes les données sont fictives.</span>
+<span><a href="https://claude.ai/artifact/RihbdJofumn34ctPdkrEZu">Mini-formation</a> · <a href="https://github.com/Adieali/n8n-claude-relance-pieces">GitHub</a></span>
+</div>
+</footer>
+</body>
+</html>

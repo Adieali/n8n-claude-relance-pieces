@@ -4,6 +4,8 @@ Un workflow n8n pour cabinet d'expertise comptable. Chaque lundi, il lit les lig
 
 Toutes les données du dépôt sont fictives.
 
+Présentation du projet en une page, sans prérequis technique : [adieali.github.io/n8n-claude-relance-pieces](https://adieali.github.io/n8n-claude-relance-pieces/).
+
 ![Récapitulatif produit par le workflow](docs/recapitulatif.png)
 
 *Capture produite par le test automatique : les emails viennent du faux serveur Claude, et l'erreur de C001 est simulée pour montrer le contrôle.*
