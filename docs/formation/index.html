@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-formation : relance des pièces avec n8n et Claude</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Styles du deck, repris tels quels */
+body { font-family: 'Nunito Sans', Arial, sans-serif; color: #1B2A3A; }
+
+section { padding: 128px 128px 160px; background: #F7F5F0; display: flex; flex-direction: column; gap: 40px; counter-increment: page; }
+section.alt { background: #ECE7DC; }
+section.dark { background: #1B2A3A; }
+section.accent { background: #1F6F66; }
+section.num::after { content: counter(page); position: absolute; right: 128px; bottom: 64px; font-size: 24px; color: #4A5568; }
+
+h1, h2, h3 { font-family: 'Domine', Georgia, serif; color: #1B2A3A; }
+h1 { font-size: 96px; font-weight: 700; line-height: 1.1; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.15; }
+h3 { font-size: 40px; font-weight: 700; line-height: 1.2; }
+p, li { font-size: 30px; line-height: 1.4; color: #4A5568; }
+ul, ol { padding-left: 44px; display: flex; flex-direction: column; gap: 20px; }
+li::marker { color: #1F6F66; }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #1F6F66; }
+.small { font-size: 24px; }
+.strong { color: #1B2A3A; font-weight: 700; }
+.warn { color: #9A5212; font-weight: 700; }
+
+.dark h1, .dark h2, .dark h3 { color: #F7F5F0; }
+.dark p, .dark li { color: #C9D3DC; }
+.dark .eyebrow { color: #7FC4B8; }
+.accent h1, .accent h2, .accent h3 { color: #F7F5F0; }
+.accent p { color: #E3F1EE; }
+.accent .eyebrow { color: #F7F5F0; }
+
+.spacer { flex: 1; }
+.cols { display: grid; gap: 48px; }
+.cols-2 { grid-template-columns: 1fr 1fr; }
+.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: #FBFAF7; border: 2px solid #D6D0C4; border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 16px; }
+.alt .card { background: #F7F5F0; }
+.card h3 { font-size: 30px; }
+.card-claude { border: 3px solid #1F6F66; }
+.label { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #1F6F66; }
+.panel { background: #ECE7DC; border-radius: 16px; padding: 40px; display: flex; flex-direction: column; gap: 8px; }
+.panel .label { margin-top: 16px; }
+.panel .first { margin-top: 0; }
+
+.flow { display: flex; flex-direction: row; align-items: stretch; }
+.flow .card { flex: 1; padding: 28px 24px; gap: 10px; }
+.flow .card h3 { font-size: 30px; }
+.flow .card p { font-size: 24px; }
+.flow x-connector { width: 48px; height: 0; align-self: center; color: #4A5568; border-width: 3px; }
+
+.code { background: #1B2A3A; border-radius: 16px; padding: 36px 40px; display: flex; flex-direction: column; gap: 16px; }
+.code pre { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.5; color: #E3F1EE; }
+.code .label { color: #7FC4B8; }
+
+table { font-size: 28px; color: #1B2A3A; width: 100%; }
+.shot { width: 860px; height: 446px; object-fit: contain; border-radius: 12px; box-shadow: 0 8px 32px rgba(27, 42, 58, 0.18); }
+.caption { font-size: 24px; color: #4A5568; }
+
+.quiz { display: flex; flex-direction: column; gap: 20px; }
+.qrow { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; background: #FBFAF7; border: 2px solid #D6D0C4; border-radius: 16px; padding: 22px 32px; align-items: center; }
+.qrow .q { color: #1B2A3A; font-size: 28px; }
+.qrow .a { font-size: 26px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 520ms ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.fragment { opacity: 0; transition: opacity 300ms ease-out; }
+.fragment.visible { opacity: 1; }
+
+/* Lecteur de diapositives */
+html, body { margin: 0; background: #11181f; color: #E3E8EC; font-family: 'Nunito Sans', Arial, sans-serif; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 12px max(16px, 3vw); font-size: 16px; }
+.bar a { color: #7FC4B8; font-weight: 700; }
+.stage { position: relative; width: min(calc(100vw - 32px), calc((100svh - 150px) * 16 / 9), 1600px); aspect-ratio: 16 / 9; margin: 0 auto; overflow: hidden; border-radius: 8px; background: #F7F5F0; cursor: pointer; }
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.deck > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none; }
+.deck > section.on { display: flex; }
+.deck h1, .deck h2, .deck h3, .deck p, .deck ul, .deck ol, .deck pre, .deck table { margin: 0; }
+.deck aside { display: none; }
+.deck section.num::after { content: attr(data-n); }
+.deck table { border-collapse: collapse; }
+.deck th, .deck td { padding: 0.35em 0.6em; text-align: left; vertical-align: top; border-bottom: 2px solid rgba(127, 127, 127, 0.35); }
+.deck th { font-weight: 700; }
+.deck a { color: #1F6F66; }
+.flow .arr { flex: none; width: 48px; height: 24px; align-self: center; color: #4A5568; }
+.ctrl { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 14px 16px; }
+.ctrl button { min-height: 44px; min-width: 120px; padding: 0 18px; font: 700 16px 'Nunito Sans', Arial, sans-serif; color: #11181f; background: #7FC4B8; border: 0; border-radius: 8px; cursor: pointer; }
+.ctrl button:disabled { opacity: 0.4; cursor: default; }
+.ctrl button:focus-visible, .bar a:focus-visible { outline: 3px solid #F7F5F0; outline-offset: 3px; }
+#count { font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; }
+.notes { max-width: 900px; margin: 0 auto; padding: 0 max(16px, 3vw) 40px; font-size: 17px; line-height: 1.6; }
+.notes h2 { font-family: 'Domine', Georgia, serif; font-size: 20px; margin: 8px 0; color: #F7F5F0; }
+.notes p { margin: 0; color: #C9D3DC; font-size: 17px; line-height: 1.6; }
+.hint { font-size: 14px; color: #9AA8B4; margin-top: 16px; }
+.rotate { display: none; text-align: center; font-size: 15px; color: #C9D3DC; margin: 0 16px 8px; }
+@media (max-width: 600px) and (orientation: portrait) { .rotate { display: block; } }
+</style>
+</head>
+<body>
+<header class="bar">
+<a href="../">Retour à la présentation du projet</a>
+<span>Mini-formation · 30 minutes · données fictives</span>
+</header>
+<p class="rotate">Tournez le téléphone pour agrandir les diapositives.</p>
+<div class="stage" id="stage" aria-live="polite">
+<div class="deck" id="deck">
+<section id="cover" class="dark" lang="fr" data-transition="fade">
+<p class="eyebrow">Mini-formation · n8n et Claude</p>
+<h1>Automatiser la relance des pièces manquantes</h1>
+<p>Un workflow qui prépare les emails de relance d’un cabinet comptable, contrôle chacun d’eux et n’envoie rien sans relecture.</p>
+<div class="spacer"></div>
+<p class="small">Maxim Eric ADIE ALI · décembre 2026 · données fictives</p>
+<aside>Ce module dure une trentaine de minutes, exercice compris. Il part d’un cas réel de cabinet : relancer les clients pour les justificatifs manquants. Le fil rouge : l’IA rédige, mais tout ce qui est chiffré ou vérifiable reste au code, et un collaborateur garde la décision d’envoyer.</aside>
+</section>
+<section id="objectifs" class="num" lang="fr">
+<h2>Objectifs du module</h2>
+<div class="cols" style="grid-template-columns: 1.45fr 1fr; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 24px;">
+<p class="strong">À la fin, vous saurez :</p>
+<ol>
+<li>répartir le travail entre le code, Claude et le collaborateur dans un processus de cabinet ;</li>
+<li>faire rédiger un email par Claude depuis n8n, dans un format de réponse imposé ;</li>
+<li>contrôler chaque réponse de Claude avant qu’un brouillon soit créé.</li>
+</ol>
+</div>
+<div class="panel">
+<p class="label first">Durée</p>
+<p>30 minutes, exercice compris</p>
+<p class="label">Public</p>
+<p>Collaborateurs de cabinet, débutants avec n8n</p>
+<p class="label">Matériel</p>
+<p>n8n 1.90.2, un compte Claude, le dépôt GitHub du projet</p>
+</div>
+</div>
+<aside>Annoncer les trois objectifs et la règle du jeu : on part d’un workflow qui tourne, on le lit étape par étape, puis chacun le modifie pendant l’exercice. Pas besoin de savoir coder : le code des nœuds est commenté, et l’exercice ne touche qu’aux réglages.</aside>
+</section>
+<section id="besoin" class="num alt" lang="fr">
+<h2>Le besoin : relancer sans se tromper</h2>
+<div class="cols cols-2">
+<div class="card">
+<p class="label">À la main</p>
+<ul>
+<li>Le collaborateur parcourt l’export bancaire et repère les lignes sans justificatif.</li>
+<li>Il écrit à chaque client et adapte le ton : premier rappel, échéance de TVA, dossier bloqué.</li>
+<li>Un montant mal recopié dans l’email, et le client doute du sérieux du cabinet.</li>
+</ul>
+</div>
+<div class="card card-claude">
+<p class="label">Ce qu’on attend du workflow</p>
+<ul>
+<li>Un brouillon par client, prêt à relire.</li>
+<li>Des montants et des dates identiques aux données.</li>
+<li>Aucun envoi automatique : le collaborateur garde la main.</li>
+</ul>
+</div>
+</div>
+<aside>Demander au groupe comment se passent les relances chez eux, et ce qui les ralentit. Insister sur le risque principal : une IA qui écrit un montant faux dans un email au client. Toute la suite du module sert à rendre ce risque visible et à l’arrêter avant l’envoi.</aside>
+</section>
+<section id="principe" class="accent" lang="fr" data-transition="fade">
+<p class="eyebrow">Le principe</p>
+<h1>Le code calcule. Claude rédige. Le collaborateur décide.</h1>
+<div class="spacer"></div>
+<div class="cols cols-3">
+<div class="in" style="--i: 1; display: flex; flex-direction: column; gap: 12px;">
+<h3 style="font-size: 30px;">Le code</h3>
+<p>Regroupe les lignes par client, additionne, calcule l’ancienneté et le niveau de relance, puis contrôle la réponse.</p>
+</div>
+<div class="in" style="--i: 2; display: flex; flex-direction: column; gap: 12px;">
+<h3 style="font-size: 30px;">Claude</h3>
+<p>Écrit l’email au ton demandé et pose une question au client quand un libellé est ambigu.</p>
+</div>
+<div class="in" style="--i: 3; display: flex; flex-direction: column; gap: 12px;">
+<h3 style="font-size: 30px;">Le collaborateur</h3>
+<p>Relit chaque brouillon, le corrige si besoin et l’envoie lui-même.</p>
+</div>
+</div>
+<aside>C’est la phrase à retenir du module. Un modèle de langage rédige bien, mais il ne doit pas décider d’un chiffre : un total, une ancienneté ou un niveau d’urgence se calculent, et un calcul se teste. Claude reçoit donc des faits déjà établis et ne fait que les mettre en mots.</aside>
+</section>
+<section id="workflow" class="num" lang="fr">
+<h2>Le workflow en cinq étapes</h2>
+<div class="flow">
+<div class="card in" style="--i: 1;">
+<p class="label">n8n</p>
+<h3>1. Lire l’export</h3>
+<p>Le CSV des lignes bancaires sans justificatif.</p>
+</div>
+<svg class="arr" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M33 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card in" style="--i: 2;">
+<p class="label">Code</p>
+<h3>2. Calculer</h3>
+<p>Regroupement par client, total, ancienneté, niveau de relance.</p>
+</div>
+<svg class="arr" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M33 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card card-claude in" style="--i: 3;">
+<p class="label">Claude</p>
+<h3>3. Rédiger</h3>
+<p>Un email par client, dans le format imposé.</p>
+</div>
+<svg class="arr" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M33 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card in" style="--i: 4;">
+<p class="label">Code</p>
+<h3>4. Contrôler</h3>
+<p>Montants, dates et lignes cités existent-ils dans les données ?</p>
+</div>
+<svg class="arr" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M33 4l9 8-9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card in" style="--i: 5;">
+<p class="label">n8n</p>
+<h3>5. Préparer</h3>
+<p>Un brouillon .eml par client prêt, et un récapitulatif HTML.</p>
+</div>
+</div>
+<div class="cols cols-2">
+<p><b>Déclenchement :</b> chaque lundi à 8 h, heure de Paris, ou à la main pendant la démo.</p>
+<p><b>Si un contrôle échoue :</b> le client passe en « à vérifier » et aucun brouillon n’est créé.</p>
+</div>
+<aside>Ouvrir le workflow dans n8n en parallèle de cette slide. Montrer que seule l’étape 3 fait appel à l’IA. Les étapes 2 et 4 sont du code JavaScript dans des nœuds Code, lisibles et commentés. L’étape 5 écrit des fichiers : dans un vrai cabinet, on la remplace par un nœud Gmail ou Outlook qui crée des brouillons.</aside>
+</section>
+<section id="niveaux" class="num" lang="fr">
+<h2>Le niveau de relance, calculé par le code</h2>
+<table>
+<tr><th style="width: 34%;">Niveau</th><th style="width: 36%;">Quand</th><th style="width: 30%;">Ton demandé à Claude</th></tr>
+<tr><td>3 · Dossier bloqué</td><td>Une pièce a plus de 60 jours</td><td>Ferme et courtois, avec une proposition d’appel</td></tr>
+<tr><td>2 · Avant l’échéance de TVA</td><td>TVA mensuelle et échéance dans 10 jours ou moins</td><td>Cordial mais ferme</td></tr>
+<tr><td>1 · Premier rappel</td><td>Tous les autres cas</td><td>Aimable</td></tr>
+</table>
+<p>Dans la démo, au 14/12/2026 : Transports Morel passe au niveau 3 (pièce de 87 jours), Atelier Pivoine au niveau 2 (TVA mensuelle, échéance le 19/12), la Boulangerie Les Tilleuls au niveau 1.</p>
+<p class="strong">Claude reçoit le niveau et le ton attendu. Il ne les choisit pas.</p>
+<aside>Les seuils de 60 et 10 jours se règlent dans le nœud Configuration, sans toucher au code. Le niveau 3 passe avant le niveau 2 : un dossier bloqué reste bloqué même à l’approche de la TVA. Garder cette règle en tête, elle sert dans l’exercice.</aside>
+</section>
+<section id="consigne" class="num" lang="fr">
+<h2>La demande à Claude : une consigne et un format</h2>
+<div class="cols" style="grid-template-columns: 1.25fr 1fr; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 20px;">
+<p class="label">Extraits de la consigne du cabinet</p>
+<ul>
+<li>« Cite chaque ligne fournie une seule fois, avec sa date et son montant recopiés exactement. »</li>
+<li>« N’écris aucune date, aucun montant ni aucun nom de fournisseur absent des données. »</li>
+<li>« Si un libellé ne permet pas de savoir à quoi correspond l’opération, ne devine pas : demande au client. »</li>
+<li>« Ne demande jamais de coordonnées bancaires et n’évoque aucune pénalité. »</li>
+</ul>
+</div>
+<div class="code">
+<p class="label">Format de réponse imposé</p>
+<pre>{
+  "objet": "…",
+  "corps": "…",
+  "lignes_citees": ["L1", "L2"],
+  "questions": [
+    { "ligne": "L3",
+      "raison": "…" }
+  ]
+}</pre>
+</div>
+</div>
+<p class="small">Envoyé à Claude : nom du client et du contact, dates, libellés, montants. Ni IBAN ni adresse email.</p>
+<aside>Deux leviers complémentaires. La consigne dit ce qu’on attend, en règles courtes et vérifiables. Le format, un schéma JSON, oblige Claude à répondre dans une structure que la suite du workflow sait lire : l’objet, le corps, la liste des lignes citées et les questions au client. Le champ lignes_citees sert au contrôle de l’étape suivante. Faire remarquer aussi ce qu’on n’envoie pas : moins de données personnelles, moins de risque.</aside>
+</section>
+<section id="controle" class="num" lang="fr">
+<h2>Le contrôle de chaque réponse</h2>
+<div class="cols" style="grid-template-columns: 756px 860px; align-items: start;">
+<div style="display: flex; flex-direction: column; gap: 32px;">
+<ul>
+<li>Chaque montant cité existe dans les lignes ou dans le total.</li>
+<li>Chaque date citée existe dans les lignes.</li>
+<li>Chaque ligne est citée : aucune inventée, aucune oubliée.</li>
+</ul>
+<p class="warn">Un seul écart, et le client passe en « à vérifier » : aucun brouillon n’est créé.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<img class="shot" src="controle-c001.png" alt="Récapitulatif du dossier C001 Atelier Pivoine SARL, statut « À vérifier : aucun brouillon », avec la raison « Montant absent des données : 2 450,00 € » ; dans l’email, la ligne PRLV SEPA ORANGE porte 2 450,00 € au lieu de 42,99 €.">
+<p class="caption">Erreur simulée pour la démo : 2 450,00 € à la place de 42,99 €. Le contrôle l’arrête et affiche la raison.</p>
+</div>
+</div>
+<aside>Le contrôle est du code, pas une deuxième IA : il cherche chaque montant et chaque date dans le texte de l’email et vérifie qu’ils existent dans les données. Montrer la capture : la ligne PRLV SEPA ORANGE vaut 42,99 €, l’email dit 2 450,00 €. Le brouillon n’est pas créé, et la raison s’affiche pour le collaborateur. Limite à annoncer honnêtement : un montant écrit sans « € » ni « euros » n’est pas contrôlé, et le ton n’est jamais vérifié. La relecture humaine reste nécessaire.</aside>
+</section>
+<section id="filet" class="num alt" lang="fr">
+<h2>Les cas mis de côté, jamais perdus</h2>
+<div class="cols cols-3">
+<div class="card in" style="--i: 1;">
+<p class="label">Pas d’adresse email</p>
+<h3>À traiter à la main</h3>
+<p>Le workflow ne devine pas le destinataire. Le client apparaît dans le récapitulatif.</p>
+</div>
+<div class="card in" style="--i: 2;">
+<p class="label">Claude en échec</p>
+<h3>À traiter à la main</h3>
+<p>Appel impossible ou réponse refusée : la raison est notée dans le récapitulatif.</p>
+</div>
+<div class="card in" style="--i: 3;">
+<p class="label">Le workflow s’arrête</p>
+<h3>Une alerte est écrite</h3>
+<p>Un second workflow laisse un fichier d’alerte. En cabinet : un email ou un message Teams au responsable.</p>
+</div>
+</div>
+<p>Ces garde-fous viennent d’erreurs vécues sur un tri automatique de CV : des fichiers abandonnés sans que personne le sache, une réponse au mauvais format, une sauvegarde qui échouait sans prévenir.</p>
+<aside>Une automatisation qui échoue en silence est pire que pas d’automatisation : le collaborateur croit que les relances sont parties. Chaque client lu dans le fichier finit donc dans un des trois états du récapitulatif : prêt, à vérifier, ou à traiter à la main. Et si le workflow lui-même plante, un autre workflow prévient quelqu’un.</aside>
+</section>
+<section id="acces" class="num" lang="fr">
+<h2>Deux façons d’accéder à Claude</h2>
+<table>
+<tr><th style="width: 20%;"></th><th style="width: 42%;">Abonnement, par Claude Code</th><th style="width: 38%;">API, avec une clé</th></tr>
+<tr><td>Ce qu’il faut</td><td>Claude Code connecté à un compte Claude, sur le poste de n8n</td><td>Une clé créée sur platform.claude.com</td></tr>
+<tr><td>Coût</td><td>Compris dans l’abonnement, dans ses limites d’usage</td><td>Facturé aux jetons consommés</td></tr>
+<tr><td>Données</td><td>Pro ou Max : conditions grand public, entraînement à désactiver dans le compte. Team ou Enterprise : conditions commerciales</td><td>Conditions commerciales : pas d’entraînement sur ces données</td></tr>
+<tr><td>Où ça tourne</td><td>Le poste où Claude Code est connecté</td><td>Partout, serveur compris</td></tr>
+</table>
+<p class="small">Le choix se fait par un seul réglage du nœud Configuration, acces_claude. Consigne, format et contrôle restent identiques. Conditions de données : <a href="https://docs.claude.com/en/docs/claude-code/data-usage">politique de données de Claude Code</a>.</p>
+<aside>Pour une démo ou un essai sur son poste, l’abonnement suffit : pas de clé à créer, pas de facture à l’appel. Pour un cabinet en production, l’API est le choix naturel : elle tourne sur un serveur et relève des conditions commerciales. Point de vigilance avant d’envoyer de vraies données clients avec un compte Pro ou Max : vérifier que l’entraînement sur les conversations est désactivé dans les réglages de confidentialité.</aside>
+</section>
+<section id="exercice" class="num" lang="fr">
+<h2>Exercice : prédire, puis vérifier</h2>
+<div class="cols" style="grid-template-columns: 1.6fr 1fr; align-items: start;">
+<ol>
+<li>Lancez la démo en suivant la section « Lancer la démo » du README.</li>
+<li>Dans le nœud Configuration, passez <b>jours_dossier_bloque</b> de 60 à 30. Avant de relancer, notez quel client devrait changer de niveau, et pourquoi.</li>
+<li>Relancez, puis comparez votre prédiction avec le récapitulatif.</li>
+<li>Remettez 60 et passez <b>simuler_erreur</b> à true. Quel client passe en « à vérifier », et quelle raison s’affiche ?</li>
+</ol>
+<div class="panel">
+<p class="label first">Pourquoi prédire d’abord</p>
+<p>Prédire oblige à relire la règle. Un résultat inattendu montre ce qu’on n’avait pas compris, avant que ça arrive sur un vrai dossier.</p>
+</div>
+</div>
+<aside>Réponses. Étape 2 : Atelier Pivoine passe du niveau 2 au niveau 3. Sa pièce la plus ancienne date du 04/11/2026, soit 40 jours au 14/12/2026, plus que 30, et le niveau 3 passe avant le niveau 2. Transports Morel était déjà au niveau 3 (87 jours) ; la Boulangerie Les Tilleuls (12 jours) et le Cabinet Lambert (16 jours) restent au niveau 1. Étape 4 : Atelier Pivoine passe en « à vérifier », avec la raison « Montant absent des données : 2 450,00 € ». En mode abonnement, chaque lancement fait trois appels à Claude sur le compte connecté.</aside>
+</section>
+<section id="quiz" class="num alt" lang="fr">
+<h2>Vrai ou faux ?</h2>
+<div class="quiz">
+<div class="qrow">
+<p class="q">« Claude choisit le niveau de relance de chaque client. »</p>
+<p class="a fragment"><b>Faux.</b> Le code le calcule ; Claude reçoit le niveau et le ton.</p>
+</div>
+<div class="qrow">
+<p class="q">« Si Claude cite un montant absent des données, le brouillon est créé avec un avertissement. »</p>
+<p class="a fragment"><b>Faux.</b> Le client passe en « à vérifier », sans brouillon.</p>
+</div>
+<div class="qrow">
+<p class="q">« Un client sans adresse email disparaît du récapitulatif. »</p>
+<p class="a fragment"><b>Faux.</b> Il y figure, en « à traiter à la main ».</p>
+</div>
+<div class="qrow">
+<p class="q">« Le workflow n’envoie aucun email. »</p>
+<p class="a fragment"><b>Vrai.</b> Il prépare des brouillons ; le collaborateur relit et envoie.</p>
+</div>
+</div>
+<aside>Lire chaque affirmation, laisser le groupe voter à main levée, puis cliquer pour afficher la réponse. Si une réponse surprend, revenir à la slide correspondante : le niveau, le contrôle ou les cas mis de côté.</aside>
+</section>
+<section id="suite" class="dark" lang="fr">
+<h2>Passer de la démo au cabinet</h2>
+<table style="color: #E3F1EE;">
+<tr><th style="width: 26%;"></th><th style="width: 30%;">Dans la démo</th><th style="width: 44%;">Dans un cabinet</th></tr>
+<tr><td>Source des lignes</td><td>Fichier CSV</td><td>Export du logiciel de production</td></tr>
+<tr><td>Brouillons</td><td>Fichiers .eml</td><td>Nœud Gmail ou Outlook, « Create draft »</td></tr>
+<tr><td>Alerte</td><td>Fichier texte</td><td>Email ou message Teams au responsable</td></tr>
+<tr><td>Accès à Claude</td><td>Abonnement du poste</td><td>Clé API du cabinet, sur un serveur</td></tr>
+<tr><td>Déclenchement</td><td>Bouton de test</td><td>Workflow activé, chaque lundi à 8 h</td></tr>
+</table>
+<div class="spacer"></div>
+<p>Le code, les données fictives et le test automatique : <a href="https://github.com/Adieali/n8n-claude-relance-pieces" style="color: #7FC4B8;">github.com/Adieali/n8n-claude-relance-pieces</a></p>
+<aside>Les étapes de calcul, de rédaction et de contrôle ne changent pas d’un cabinet à l’autre. Seules les entrées et les sorties se branchent sur les outils du cabinet. Terminer en rappelant le principe : le code calcule, Claude rédige, le collaborateur décide.</aside>
+</section>
+</div>
+</div>
+<nav class="ctrl" aria-label="Navigation">
+<button id="prev" type="button">Précédent</button>
+<span id="count"></span>
+<button id="next" type="button">Suivant</button>
+</nav>
+<div class="notes" aria-labelledby="t-notes">
+<h2 id="t-notes">Notes du formateur</h2>
+<p id="notes"></p>
+<p class="hint">Flèches du clavier ou boutons pour avancer. Sur la diapositive « Vrai ou faux ? », chaque appui sur Suivant affiche une réponse.</p>
+</div>
+<script>
+{
+  const stage = document.getElementById('stage');
+  const deck = document.getElementById('deck');
+  const slides = [...deck.children];
+  const count = document.getElementById('count');
+  const notes = document.getElementById('notes');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  let cur = 0;
+  slides.forEach((s, i) => { s.dataset.n = i + 1; });
+  deck.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  const fit = () => { deck.style.transform = 'scale(' + stage.clientWidth / 1920 + ')'; };
+  const fitter = new ResizeObserver(fit);
+  fitter.observe(stage);
+  const pending = () => slides[cur].querySelector('.fragment:not(.visible)');
+  const buttons = () => { prev.disabled = cur === 0; next.disabled = cur === slides.length - 1 && !pending(); };
+  const show = (i) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[cur].classList.remove('on');
+    cur = i;
+    const s = slides[cur];
+    s.querySelectorAll('.fragment').forEach(f => f.classList.remove('visible'));
+    s.classList.add('on');
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    const a = s.querySelector('aside');
+    notes.textContent = a ? a.textContent.trim() : '';
+    history.replaceState(null, '', '#' + (cur + 1));
+    buttons();
+  };
+  const forward = () => { const f = pending(); if (f) { f.classList.add('visible'); buttons(); } else show(cur + 1); };
+  prev.addEventListener('click', () => show(cur - 1));
+  next.addEventListener('click', forward);
+  stage.addEventListener('click', (e) => { if (!e.target.closest('a')) forward(); });
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); forward(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return Number.isFinite(n) ? n - 1 : 0; };
+  window.addEventListener('hashchange', () => show(fromHash()));
+  show(fromHash());
+}
+</script>
+</body>
+</html>
